@@ -1,25 +1,46 @@
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-import './index.css'
-import {Router} from './Routes/Router'
-import { useTheme } from './Hooks/toggleTheme'
-import useFirebaseNotification from './Hooks/useFirebaseNotification'
-import { useEffect } from 'react';
-import { onMessage } from 'firebase/messaging';
-import { messaging } from '../firebase'
-import useSocketReceiveMessage from './Component/useSocketReceiveMessage'
-import { connectSocket } from '../socket'
-function App() {
-  useTheme()
-  useFirebaseNotification();
-  useSocketReceiveMessage();
-  connectSocket();
+import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import UserList from "./components/UserList";
+import ChatView from "./components/ChatView";
+
+function Layout() {
   return (
-    <>
-     <Router/>
-    </>
-  )
+    <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", height: "100vh" }}>
+      <aside style={{ borderRight: "1px solid #eee" }}>
+        <UserList />
+      </aside>
+      <main>
+        <Routes>
+          <Route path=":id" element={<ChatView />} />
+          <Route path="" element={<div style={{ padding: 20 }}>Chọn user để chat</div>} />
+        </Routes>
+      </main>
+    </div>
+  );
 }
 
-export default App
+function RedirectOnReload() {
+  const location = useLocation();
+  const navigator = useNavigate()
+
+  useEffect(() => {
+    if (location.pathname.startsWith("/")) {
+      navigator("/")
+    }
+  }, []);
+
+  return null;
+}
+
+export default function App() {
+  return (
+    <>
+      <RedirectOnReload />
+      <Routes>
+        <Route path="/" element={<Navigate to="/home" replace />} />
+        <Route path="/home/*" element={<Layout />} />
+        <Route path="*" element={<div>404</div>} />
+      </Routes>
+    </>
+  );
+}
